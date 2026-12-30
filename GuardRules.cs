@@ -125,6 +125,21 @@ public static class GuardRuleExtensions
         return input;
     }
 
+    public static DateTime? SqlDateRange(
+        this IAllowingGuardClause _,
+        DateTime? input,
+        [CallerArgumentExpression(nameof(input))] string? parameterName = null,
+        string? message = null
+    )
+    {
+        if (input.HasValue && (input.Value < SqlMinDate || input.Value > SqlMaxDate))
+        {
+            throw new ArgumentOutOfRangeException(parameterName, message ?? $"Input {parameterName} was out of range.");
+        }
+
+        return input;
+    }
+
     // Generic Range check (Works for int, decimal, double, DateTime, DateTimeOffset, TimeSpan, etc.)
     public static T Range<T>(
         this IAllowingGuardClause _,
@@ -164,6 +179,51 @@ public static class GuardRuleExtensions
         return input;
     }
 
+    public static Guid ZeroGuid(
+        this IForbiddingGuardClause _,
+        Guid input,
+        [CallerArgumentExpression(nameof(input))] string? parameterName = null,
+        string? message = null
+    )
+    {
+        if (input.CompareTo(default) == 0)
+        {
+            throw new ArgumentException(message ?? $"Required input {parameterName} cannot be a zero GUID.", parameterName);
+        }
+
+        return input;
+    }
+
+    public static Guid? ZeroGuid(
+        this IForbiddingGuardClause _,
+        Guid? input,
+        [CallerArgumentExpression(nameof(input))] string? parameterName = null,
+        string? message = null
+    )
+    {
+        if (input.HasValue && input.Value.CompareTo(default) == 0)
+        {
+            throw new ArgumentException(message ?? $"Required input {parameterName} cannot be a zero GUID.", parameterName);
+        }
+
+        return input;
+    }
+
+    public static Guid ZeroOrNullGuid(
+        this IForbiddingGuardClause _,
+        Guid? input,
+        [CallerArgumentExpression(nameof(input))] string? parameterName = null,
+        string? message = null
+    )
+    {
+        if (!input.HasValue || input.Value.CompareTo(default) == 0)
+        {
+            throw new ArgumentException(message ?? $"Required input {parameterName} cannot be a zero or null GUID.", parameterName);
+        }
+
+        return input.Value;
+    }
+
     public static T Negative<T>(
         this IForbiddingGuardClause _,
         T input,
@@ -179,6 +239,21 @@ public static class GuardRuleExtensions
         return input;
     }
 
+    public static T? Negative<T>(
+        this IForbiddingGuardClause _,
+        T? input,
+        [CallerArgumentExpression(nameof(input))] string? parameterName = null,
+        string? message = null
+    ) where T : struct, IComparable<T>
+    {
+        if (input.HasValue && input.Value.CompareTo(default) < 0)
+        {
+            throw new ArgumentException(message ?? $"Required input {parameterName} cannot be negative.", parameterName);
+        }
+
+        return input;
+    }
+
     public static T NegativeOrZero<T>(
         this IForbiddingGuardClause _,
         T input,
@@ -187,6 +262,21 @@ public static class GuardRuleExtensions
     ) where T : struct, IComparable<T>
     {
         if (input.CompareTo(default) <= 0)
+        {
+            throw new ArgumentException(message ?? $"Required input {parameterName} cannot be zero or negative.", parameterName);
+        }
+
+        return input;
+    }
+
+    public static T? NegativeOrZero<T>(
+        this IForbiddingGuardClause _,
+        T? input,
+        [CallerArgumentExpression(nameof(input))] string? parameterName = null,
+        string? message = null
+    ) where T : struct, IComparable<T>
+    {
+        if (input.HasValue && input.Value.CompareTo(default) <= 0)
         {
             throw new ArgumentException(message ?? $"Required input {parameterName} cannot be zero or negative.", parameterName);
         }
